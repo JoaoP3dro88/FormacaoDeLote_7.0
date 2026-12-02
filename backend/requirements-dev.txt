@@ -1,0 +1,6 @@
+-r requirements.txt
+# Testes, qualidade e empacotamento (apenas na maquina de desenvolvimento/build)
+pytest==9.2.0
+httpx==0.28.1
+ruff==0.17.6
+pyinstaller==6.22.3

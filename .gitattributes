@@ -1,0 +1,14 @@
+# Normaliza quebras de linha: o repositorio guarda LF; o Git do Windows
+# converte na checkout. Evita diffs inteiros causados so por CRLF vs LF.
+* text=auto
+
+# Scripts do Windows precisam de CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Arquivos binarios (nunca converter)
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
+*.exe binary

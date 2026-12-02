@@ -1,0 +1,15 @@
+# Apenas configuracao de ferramentas. As dependencias ficam em requirements*.txt,
+# porque o deploy e um .exe gerado pelo PyInstaller, nao um pacote instalavel.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: erros e pyflakes | I: ordem dos imports | UP: sintaxe moderna | B: bugs comuns
+select = ["E", "F", "I", "UP", "B"]
