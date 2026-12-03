@@ -7,11 +7,11 @@ Ficha da aplicação conforme a seção 2 do guia de deploy do servidor. O guia 
 | Aplicação (`<APP>`) | `FormacaoDeLote` |
 | Stack do frontend | React + Vite |
 | Stack do backend | FastAPI empacotado com PyInstaller |
-| Porta da API | `48003` (a validar no servidor, ver pendências) |
+| Porta da API | `59009` (a validar no servidor, ver pendências) |
 | Pasta do frontend no servidor | `D:\inetpub\Bosch\AplicationHTTPS\FormacaoDeLote\` |
 | Pasta do backend no servidor | `D:\inetpub\Bosch\WebCoreAPIHTTPS\FormacaoDeLote\` |
 | URL do frontend | `https://ct0devtefsrv01.br.bosch.com/FormacaoDeLote` |
-| URL da API | `https://ct0devtefsrv01.br.bosch.com:48003` |
+| URL da API | `https://ct0devtefsrv01.br.bosch.com:59009` |
 | Executável | `FormacaoDeLote_api.exe` |
 | Spec do PyInstaller | `FormacaoDeLote_api.spec` |
 | Serviço Windows | `FormacaoDeLote_API` |
@@ -20,7 +20,7 @@ Ficha da aplicação conforme a seção 2 do guia de deploy do servidor. O guia 
 
 ## Pendências antes do primeiro deploy
 
-- [ ] Validar a porta 48003 no servidor (`netsh interface ipv4 show excludedportrange protocol=tcp` e `Get-NetTCPConnection -LocalPort 48003`).
+- [ ] Validar a porta 59009 no servidor (`netsh interface ipv4 show excludedportrange protocol=tcp` e `Get-NetTCPConnection -LocalPort 59009`). Ela está na faixa dinâmica do Windows (49152 a 65535), onde reservas de Hyper-V e Docker são comuns; o guia registra um caso de `WinError 10013` por esse motivo.
 - [ ] Confirmar que o servidor `10.21.157.22` alcança os dois SQL Server na porta 1433 (`Test-NetConnection -ComputerName <host> -Port 1433`, **rodado no servidor**).
 - [ ] Criar uma conta somente leitura para a fonte e uma conta de leitura e escrita para o banco da aplicação.
 - [ ] Copiar `cert.pem` e `key.pem` de uma aplicação que já funciona.

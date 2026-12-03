@@ -10,13 +10,15 @@ Fonte: `diagrama_prioridade.drawio` (revisão de 07/05/2026) e as regras de cont
 | LM | Lote mínimo de afiação | Fonte (nova ferramenta) |
 | GM | Giro mínimo (`Giro.MinimumTurnover`) | Fonte |
 | GA | Giro atual (`Giro.CurrentTurnover`) | Fonte |
-| E | Saldo de estoque | **A definir** |
-| ES | Estoque de segurança | **A definir** |
-| LT | Lead time de afiação | **A definir** |
-| CD | Consumo diário | **A definir** |
-| NOA | Número de operações de afiação | **A definir** |
-| PI | A ferramenta está no PI? (sim/não) | **A definir** |
-| QFV | A ferramenta teve quebra ou fim de vida útil? (sim/não) | **A definir** |
+| E | Saldo de estoque | Fonte (view a mapear, C3) |
+| ES | Estoque de segurança | Fonte (view a mapear, C3) |
+| LT | Lead time de afiação | Fonte (view a mapear, C3) |
+| CD | Consumo diário | Fonte (view a mapear, C3) |
+| NOA | Número de operações de afiação | Fonte (view a mapear, C3) |
+| PI | A ferramenta está no PI? (sim/não) | Fonte (view a mapear, C3) |
+| QFV | A ferramenta teve apontamento de quebra ou fim de vida útil nos últimos 6 meses? (sim/não) | Fonte (view a mapear, C3) |
+
+Toda a leitura vem de uma única base (a fonte). O cálculo e o armazenamento dos dados novos ficam em outro banco, o da aplicação. O mapeamento de cada entrada para as views da fonte está pendente (C3).
 
 ## 2. Contabilização da quantidade (Q)
 
@@ -27,16 +29,16 @@ Regra informada: a quantidade disponível de cada ferramenta continua sendo o ac
 - Q é acumulada a partir de uma **data de corte** com um **saldo de abertura** por ferramenta (A1).
 - Cada movimento é aplicado **uma única vez**, mesmo que a leitura da fonte se repita.
 
-Os apontamentos de refugo agora existem como tabela própria na fonte; o efeito deles em Q é a pergunta A2.
+Os apontamentos de refugo **não** alteram Q. Eles servem apenas para exibir, na tela, o histórico de apontamentos.
 
 ## 3. Cálculo da prioridade
 
 ```mermaid
 flowchart TD
     A{"Ferramenta no PI?"}
-    B{"Quebra ou fim de vida útil?"}
+    B{"Apontamento de quebra ou fim de vida útil nos últimos 6 meses?"}
     C{"Q ≥ lote mínimo?"}
-    D{"Giro negativo?"}
+    D{"Giro negativo? (GA abaixo de GM)"}
     E{"Tem estoque?"}
     F{"Estoque suficiente para repor o giro?"}
     T1["Ajuste de lote mínimo tipo 1"]
@@ -66,6 +68,11 @@ flowchart TD
     I -- NÃO --> P1b(["P1"])
 ```
 
+### Definições confirmadas
+
+- **Giro negativo** é o giro atual abaixo do giro mínimo (`GA < GM`, estritamente). Com `GA = GM` o giro **não** é negativo e o resultado é P4. A fonte também traz um campo de saldo de giro; a aplicação usa os dois valores base, e a equivalência com o saldo da fonte deve ser conferida com dados reais.
+- **P5** vale para a ferramenta que não consta no PI e não tem apontamento de quebra ou fim de vida útil nos últimos 6 meses.
+
 ### 3.1 Fórmulas dos ajustes de lote mínimo
 
 **Tipo 1**, exatamente como está no diagrama:
@@ -89,7 +96,7 @@ NovoLote = GA − (CD × NOA)
 | # | Caminho | Resultado |
 |---|---|---|
 | 1 | (PI sim, ou PI não e QFV sim) e Q ≥ LM | P2 |
-| 2 | PI não e QFV não | P5 (a confirmar, B2) |
+| 2 | PI não e QFV não | P5 |
 | 3 | Q < LM e giro não negativo | P4 |
 | 4 | Q < LM, giro negativo, há estoque e é suficiente para repor o giro | P3 |
 | 5 | Q < LM, giro negativo, sem estoque ou insuficiente, novo lote tipo 1 > 0 e Q ≥ novo lote | P1 |
@@ -106,25 +113,36 @@ O diagrama mostra só o caminho feliz. Para cada situação abaixo, o backend pr
 - Ferramenta sem lote mínimo, sem dados de giro ou sem algum dado necessário aos ajustes.
 - Valores nulos vindos da fonte.
 
-## 5. Perguntas em aberto
+## 5. Perguntas
 
-### A. Contabilização
+### Respondidas
+
+| Pergunta | Resposta |
+|---|---|
+| C1. Origem de E, ES, LT, CD, NOA, PI e QFV | Todas vêm da mesma base (a fonte). O cálculo e os dados novos ficam em outro banco |
+| A2. Apontamento de refugo subtrai de Q? | Não. Serve só para mostrar o histórico de apontamentos na tela |
+| B1. O que é giro negativo? | Giro atual abaixo do mínimo (a fonte também tem um campo de saldo; tanto faz o que usar) |
+| B2. Destino do NÃO de "quebra ou fim de vida" | P5 |
+| C2. Janela de quebra ou fim de vida útil | Últimos 6 meses |
+| Porta da API | 59009 |
+
+### Em aberto
+
+**A. Contabilização**
 - **A1.** Qual é a data de corte e o saldo de abertura de cada ferramenta?
-- **A2.** Os apontamentos de refugo subtraem de Q? Em que momento?
-- **A3.** Que aberturas de ordem contam como saída: todas as ordens de afiação, ou só as de determinadas etapas?
-- **A4.** Ordens e apontamentos podem ser editados ou cancelados depois de gravados? Se sim, é preciso tratar estornos.
+- **A3.** Que ordens contam como saída da formação: filtro por `Processo` e por `Status` na view de ordens?
+- **A4.** Ordens e apontamentos podem ser editados ou cancelados depois de gravados? A view de ordens tem `Status` e `DataFechamento`; se uma ordem aberta puder ser cancelada ou ter a quantidade alterada, é preciso tratar estornos.
 - **A5.** Q negativa gera alerta ou ocorrência, ou apenas aparece negativa?
 - **A6.** Ainda será preciso corrigir Q manualmente?
 
-### B. Prioridade
-- **B1.** O que é "giro negativo": `GA < GM`, ou um campo de saldo de giro da fonte? E o que acontece exatamente em zero?
-- **B2.** No diagrama, a saída NÃO de "quebra ou fim de vida útil" não tem destino. Foi assumido P5 porque há um P5 solto logo abaixo. Confirmar.
+**B. Prioridade**
 - **B3.** O que fazer quando `ES + LT = 0`?
 - **B4.** Os novos lotes são arredondados? Como (para cima, para baixo, ao mais próximo)?
 - **B5.** O que mostrar quando faltam dados ou Q ≤ 0?
 - **B6.** O que significa "PI" no diagrama?
 - **B7.** Qual é o significado operacional de cada prioridade de P0 a P5 (para a legenda da tela)?
 
-### C. Dados
-- **C1.** De onde vêm E, ES, LT, CD, NOA, PI e QFV? A lista de fontes informada cita só ordens, giro atual e mínimo, lote mínimo, apontamentos e refugos.
-- **C2.** Qual é a janela de tempo de "quebra ou fim de vida útil" (por exemplo, últimos 7 dias)?
+**C. Dados**
+- **C3.** Qual view e coluna da fonte alimenta cada entrada da seção 1 (mapeamento pendente, enviado pelo responsável)?
+- **C4.** Qual é a unidade de "ferramenta": só o part number (`Tool`), ou a combinação `Tool` + `Pdcl` + centro de custo? As views de giro trazem uma linha por combinação, e agregar ou não muda o resultado.
+- **C5.** Onde ficam os apontamentos (entradas de ferramentas na formação) e os apontamentos de refugo? Não identifiquei views com esses nomes na lista recebida.

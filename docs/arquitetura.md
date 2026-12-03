@@ -6,7 +6,7 @@
 Nova ferramenta                       API FormacaoDeLote                 Banco da aplicação
 (SQL Server "fonte")  ── leitura ──►  (FastAPI, .exe no servidor)  ◄──►  (SQL Server dedicado)
 ordens, giro, lote mínimo,                   ▲                           quantidades, lotes salvos,
-apontamentos, refugos                        │ HTTPS, porta 48003        controle de sincronização
+apontamentos, refugos                        │ HTTPS, porta 59009        controle de sincronização
                                              │
                                        Tela (React, no IIS)
 ```
