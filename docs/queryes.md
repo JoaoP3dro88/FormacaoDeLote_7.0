@@ -32,7 +32,9 @@
 | SELECT DISTINCT PartNumber
     FROM [vw_TurnoverManagement_Exchanges]
     WHERE ExchangeDate >= DATEADD(MONTH, -3, GETDATE())
-    UNION SELECT DISTINCT PartNumber
+    AND ExchangeReason IN ('End of life', 'Quebra da ferramenta')
+    UNION
+    SELECT DISTINCT PartNumber
     FROM [vw_TurnoverManagementReduceTurnover]
     WHERE Data >= DATEADD(MONTH, -3, GETDATE())
 
@@ -132,3 +134,53 @@ GROUP BY Tool
 
 
 
+| **Apontamentos de entrada:**
+| SELECT
+        Norma as Tool,
+        Sum(Quantidade) as Quantidade,
+        CAST(Data AS DATETIME2(0)) as Data,
+        Usuario
+    FROM vw_SerialNumberHistory
+    where NumeroOperacao like '0002' 
+    AND Terminal like 'Formação de Lote'
+    Group by Norma, CAST(Data AS DATETIME2(0)), Usuario
+    order by Data desc
+
+
+
+
+| **Apontamentos de refugo:**
+| SELECT
+        Norma as Tool,
+        Sum(Quantidade) as Quantidade,
+        CAST(Data AS DATETIME2(0)) as Data,
+        Usuario
+    FROM vw_SerialNumberHistory
+    where NumeroOperacao like '0000' 
+    AND Terminal like 'Formação de Lote'
+    Group by Norma, CAST(Data AS DATETIME2(0)), Usuario
+    order by Data desc
+
+
+
+
+| **Ordens de afiação:**
+| select 
+        Ferramenta as Tool,
+        Quantidade,
+        NroOrdemSAP,
+        DataAbertura,
+        DataFechamento,
+        LeadTimePlanejado,
+        Status
+    from vw_TurnoverManagementOrders 
+    where Processo like 'Afiação' 
+    order by DataAbertura desc
+
+
+
+
+# Tool_Data
+
+## Server: 10.21.157.22
+## Banco: Tool_Data
