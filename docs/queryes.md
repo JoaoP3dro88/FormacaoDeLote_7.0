@@ -140,7 +140,7 @@ GROUP BY Tool
         Sum(Quantidade) as Quantidade,
         CAST(Data AS DATETIME2(0)) as Data,
         Usuario
-    FROM vw_SerialNumberHistory
+    FROM [vw_SerialNumberHistory]
     where NumeroOperacao like '0002' 
     AND Terminal like 'Formação de Lote'
     Group by Norma, CAST(Data AS DATETIME2(0)), Usuario
@@ -155,7 +155,7 @@ GROUP BY Tool
         Sum(Quantidade) as Quantidade,
         CAST(Data AS DATETIME2(0)) as Data,
         Usuario
-    FROM vw_SerialNumberHistory
+    FROM [vw_SerialNumberHistory]
     where NumeroOperacao like '0000' 
     AND Terminal like 'Formação de Lote'
     Group by Norma, CAST(Data AS DATETIME2(0)), Usuario
@@ -173,7 +173,7 @@ GROUP BY Tool
         DataFechamento,
         LeadTimePlanejado,
         Status
-    from vw_TurnoverManagementOrders 
+    from [vw_TurnoverManagementOrders]
     where Processo like 'Afiação' 
     order by DataAbertura desc
 
