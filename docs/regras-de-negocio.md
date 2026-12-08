@@ -1,6 +1,19 @@
+# ///////////////////////////////////////////// FERRAMENTAS CONTEMPLADAS NA LISTA DA FORMAÇÃO ///////////////////////////////////////////// #
+
+O critério para a ferramenta aparecer na lista da formação de lote é possuir a flag "Controle de giro" habilitada na tela de Seleção de Ferramentas do Tool Management.
+Isso implica na existência de cadastros posteriores de vida útil da ferramenta, ou seja, para a ferramenta aparecer na lista, ela deve possuir cadastros de vida útil e estar com o giro habilitado.
+
+Essa flag disponibiliza a norma da ferramenta na tabela vw_TurnoverSelections do banco do ToolMGNT, Server 10.21.241.30, sem esse cadastro, a ferramenta não deverá aparecer na lista de ferramentas da formação de lote.
+
+
+Atenção: Critérios para o cálculo de prioridade não dependem necessariamente de tal flag, ou seja, é possível que uma ferramenta apareça na formação mas sem valores de prioridade calculado. Para casos assim, verificar critérios de cáclulo de prioridade.
+
+
+
+
 # Regras de negócio
 
-Fonte: `diagrama_prioridade.drawio` (revisão de 07/05/2026) e as regras de contabilização que você informou como inalteradas. Este documento é a especificação que os testes automáticos vão verificar. Tudo que está marcado como **a confirmar** precisa de resposta antes de ser implementado (seção 5).
+
 
 ## 1. Entradas por ferramenta (part number)
 
