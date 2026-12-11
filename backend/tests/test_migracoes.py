@@ -80,3 +80,21 @@ def test_script_sql_para_o_sql_server(banco):
     assert "CREATE UNIQUE INDEX ux_ocorrencia_aberta_por_tool" in sql
     assert "WHERE status = 'Aberta'" in sql
     assert "INSERT INTO alembic_version" in sql
+
+
+
+
+def test_nomes_das_restricoes_check_batem_com_os_dos_modelos(banco):
+    """Regressao: a convencao de nomes ja inclui o prefixo; nomes duplicados sao um erro."""
+    cfg, _ = banco
+    cfg.set_main_option("sqlalchemy.url", "mssql+pyodbc://")
+    cfg.output_buffer = io.StringIO()
+    command.upgrade(cfg, "head", sql=True)
+    sql = cfg.output_buffer.getvalue()
+    esperados = {
+        "ck_formacao_ferramenta_prioridade",
+        "ck_movimento_aplicado_tipo",
+        "ck_ocorrencia_status",
+    }
+    achados = {linha.split()[1] for linha in sql.splitlines() if "CONSTRAINT ck_" in linha}
+    assert achados == esperados

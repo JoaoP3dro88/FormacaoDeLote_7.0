@@ -14,6 +14,10 @@ down_revision = None
 branch_labels = None
 depends_on = None
 
+
+# ATENCAO: nas CheckConstraint use so o nome curto (ex.: "status"). A convencao de nomes dos
+# modelos ("ck_<tabela>_<nome>") e aplicada tambem aqui; o nome completo sairia duplicado.
+
 # Copias dos tipos dos modelos: uma migracao e um retrato fixo e nao deve importar o codigo
 # da aplicacao, que muda com o tempo.
 MOMENTO = sa.DateTime().with_variant(mssql.DATETIME2(3), "mssql")
@@ -70,7 +74,7 @@ def upgrade() -> None:
         sa.Column("calculado_em", MOMENTO, nullable=True),
         sa.CheckConstraint(
             "prioridade IS NULL OR prioridade IN ('P0','P1','P2','P3','P4','P5')",
-            name="ck_formacao_ferramenta_prioridade",
+            name="prioridade",
         ),
         sa.PrimaryKeyConstraint("tool", name="pk_formacao_ferramenta"),
     )
@@ -86,7 +90,7 @@ def upgrade() -> None:
         sa.Column("usuario", sa.Unicode(100), nullable=True),
         sa.Column("q_apos", sa.Integer(), nullable=False),
         sa.Column("aplicado_em", MOMENTO, nullable=False),
-        sa.CheckConstraint("tipo IN ('entrada','saida')", name="ck_movimento_aplicado_tipo"),
+        sa.CheckConstraint("tipo IN ('entrada','saida')", name="tipo"),
         sa.PrimaryKeyConstraint("id", name="pk_movimento_aplicado"),
     )
     op.create_index(
@@ -105,7 +109,7 @@ def upgrade() -> None:
         sa.Column("detectada_em", MOMENTO, nullable=False),
         sa.Column("corrigida_em", MOMENTO, nullable=True),
         sa.Column("id_correcao", ID_GRANDE, nullable=True),
-        sa.CheckConstraint("status IN ('Aberta','Corrigida')", name="ck_ocorrencia_status"),
+        sa.CheckConstraint("status IN ('Aberta','Corrigida')", name="status"),
         sa.ForeignKeyConstraint(
             ["id_ordem"], ["ordem_afiacao.id_ordem"],
             name="fk_ocorrencia_id_ordem_ordem_afiacao",
